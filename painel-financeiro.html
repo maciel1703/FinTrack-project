@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Financeiro - FinTrack</title>
+<style>
+  :root {
+    --bg: #0f1720;
+    --card: #161f2b;
+    --card-border: #22303f;
+    --text: #e7edf3;
+    --muted: #8ea0b3;
+    --receita: #35c98f;
+    --despesa: #ef6461;
+    --accent: #3d8bfd;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+  }
+
+  p.subtitulo {
+    color: var(--muted);
+    margin-top: 0;
+    margin-bottom: 24px;
+  }
+
+  /* Cartão de saldo no topo */
+  .resumo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .resumo-item {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .resumo-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+
+  .resumo-item strong {
+    font-size: 1.25rem;
+  }
+
+  #saldo-total.positivo { color: var(--receita); }
+  #saldo-total.negativo { color: var(--despesa); }
+
+  /* Formulário */
+  form {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  legend {
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding: 0;
+  }
+
+  .campo {
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  input, select {
+    background: #0f1720;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 10px;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  input:focus, select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .linha-dupla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button[type="submit"]:hover { filter: brightness(1.1); }
+
+  /* Lista de transações */
+  .lista-transacoes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .lista-transacoes li {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .info-transacao .categoria {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .valor-receita { color: var(--receita); font-weight: 600; }
+  .valor-despesa { color: var(--despesa); font-weight: 600; }
+
+  .btn-excluir {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    margin-left: 12px;
+  }
+
+  .btn-excluir:hover {
+    border-color: var(--despesa);
+    color: var(--despesa);
+  }
+
+  .vazio {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+  }
+
+  /* =========================================================
+     RESPONSIVO - CELULAR
+     Essa regra só é aplicada quando a tela tem 600px ou menos
+     de largura (celulares na vertical, por exemplo).
+     ========================================================= */
+  @media (max-width: 600px) {
+
+    body {
+      padding: 16px; /* menos espaço nas bordas, a tela é pequena */
+    }
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    /* Os 3 cartões de resumo (Receitas / Despesas / Saldo) eram
+       3 colunas lado a lado. No celular isso fica apertado demais,
+       então trocamos pra 1 coluna só, um embaixo do outro. */
+    .resumo {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .resumo-item {
+      padding: 12px;
+    }
+
+    .resumo-item strong {
+      font-size: 1.1rem;
+    }
+
+    /* No formulário, "Valor + Tipo" e "Categoria + Data" eram
+       2 colunas lado a lado. No celular, campos lado a lado ficam
+       minúsculos e difíceis de tocar, então empilhamos também. */
+    .linha-dupla {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    form {
+      padding: 16px;
+    }
+
+    /* Cada item da lista de transações tinha o texto e o valor
+       lado a lado na mesma linha. Em telas estreitas, isso pode
+       espremer o texto. Empilhamos verticalmente. */
+    .lista-transacoes li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .lista-transacoes li > div:last-child {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .btn-excluir {
+      margin-left: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Painel Financeiro</h1>
+  <p class="subtitulo">Adicione suas receitas e despesas e acompanhe seu saldo em tempo real.</p>
+
+  <!-- Cartões de resumo: total de receitas, despesas e saldo -->
+  <div class="resumo">
+    <div class="resumo-item">
+      <span>Receitas</span>
+      <strong id="total-receitas">R$ 0,00</strong>
+    </div>
+    <div class="resumo-item">
+      <span>Despesas</span>
+      <strong id="total-despesas">R$ 0,00</strong>
+    </div>
+    <div class="resumo-item">
+      <span>Saldo</span>
+      <strong id="saldo-total">R$ 0,00</strong>
+    </div>
+  </div>
+
+  <!-- Formulário semântico: label + input, fieldset + legend -->
+  <form id="form-transacao">
+    <fieldset>
+      <legend>Nova transação</legend>
+
+      <div class="campo">
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" name="descricao" placeholder="Ex: Salário, Mercado, Aluguel" required>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="valor">Valor (R$)</label>
+          <input type="number" id="valor" name="valor" step="0.01" min="0.01" placeholder="0,00" required>
+        </div>
+
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" name="tipo" required>
+            <option value="receita">Receita</option>
+            <option value="despesa">Despesa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="categoria">Categoria</label>
+          <input type="text" id="categoria" name="categoria" placeholder="Ex: Alimentação, Transporte">
+        </div>
+
+        <div class="campo">
+          <label for="data">Data</label>
+          <input type="date" id="data" name="data" required>
+        </div>
+      </div>
+    </fieldset>
+
+    <button type="submit">Adicionar transação</button>
+  </form>
+
+  <!-- Aqui a lista de transações vai ser desenhada pelo JavaScript -->
+  <ul class="lista-transacoes" id="lista-transacoes"></ul>
+
+</div>
+
+<script>
+/* =========================================================
+   PAINEL FINANCEIRO - LÓGICA EM JAVASCRIPT
+   Comentado em detalhe pra você entender cada etapa.
+   ========================================================= */
+
+// 1) PEGAR REFERÊNCIAS DOS ELEMENTOS DO HTML
+// document.getElementById busca um elemento pelo atributo id="..."
+const form = document.getElementById('form-transacao');
+const listaEl = document.getElementById('lista-transacoes');
+const totalReceitasEl = document.getElementById('total-receitas');
+const totalDespesasEl = document.getElementById('total-despesas');
+const saldoTotalEl = document.getElementById('saldo-total');
+
+// 2) CARREGAR OS DADOS JÁ SALVOS NO NAVEGADOR (localStorage)
+// localStorage guarda texto. Como nossa lista é um array de objetos,
+// salvamos como texto JSON e "traduzimos" de volta com JSON.parse.
+// Se não existir nada salvo ainda, começamos com uma lista vazia [].
+function carregarTransacoes() {
+  const dadosSalvos = localStorage.getItem('transacoes');
+  if (dadosSalvos) {
+    return JSON.parse(dadosSalvos);
+  }
+  return [];
+}
+
+// Essa variável guarda todas as transações em memória, enquanto a página está aberta
+let transacoes = carregarTransacoes();
+
+// 3) SALVAR A LISTA ATUAL NO localStorage
+// JSON.stringify faz o caminho inverso do parse: transforma o array em texto
+function salvarTransacoes() {
+  localStorage.setItem('transacoes', JSON.stringify(transacoes));
+}
+
+// 4) FORMATAR NÚMERO COMO MOEDA BRASILEIRA (R$ 1.234,56)
+function formatarMoeda(valor) {
+  return valor.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' });
+}
+
+// 5) DESENHAR A LISTA DE TRANSAÇÕES NA TELA
+// Toda vez que a lista muda (adiciona ou remove algo), redesenhamos tudo do zero.
+// É mais simples de entender do que ficar editando pedaços da tela manualmente.
+function renderizarLista() {
+  // limpa o conteúdo atual da lista
+  listaEl.innerHTML = '';
+
+  if (transacoes.length === 0) {
+    listaEl.innerHTML = '<li class="vazio">Nenhuma transação cadastrada ainda.</li>';
+  }
+
+  // percorre cada transação e cria um <li> pra ela
+  transacoes.forEach(function (transacao) {
+    const li = document.createElement('li');
+
+    const classeValor = transacao.tipo === 'receita' ? 'valor-receita' : 'valor-despesa';
+    const sinal = transacao.tipo === 'receita' ? '+' : '-';
+
+    // template string (crases ``) permite misturar texto e variáveis com ${...}
+    li.innerHTML = `
+      <div class="info-transacao">
+        <div>${transacao.descricao}</div>
+        <span class="categoria">${transacao.categoria || 'Sem categoria'} • ${transacao.data}</span>
+      </div>
+      <div style="display:flex; align-items:center;">
+        <span class="${classeValor}">${sinal} ${formatarMoeda(transacao.valor)}</span>
+        <button class="btn-excluir" data-id="${transacao.id}">Excluir</button>
+      </div>
+    `;
+
+    listaEl.appendChild(li);
+  });
+
+  // depois de desenhar tudo, liga o evento de clique em cada botão "Excluir"
+  document.querySelectorAll('.btn-excluir').forEach(function (botao) {
+    botao.addEventListener('click', function () {
+      const id = botao.getAttribute('data-id');
+      excluirTransacao(id);
+    });
+  });
+}
+
+// 6) ATUALIZAR OS CARTÕES DE RESUMO (receitas, despesas, saldo)
+function atualizarResumo() {
+  let totalReceitas = 0;
+  let totalDespesas = 0;
+
+  transacoes.forEach(function (t) {
+    if (t.tipo === 'receita') {
+      totalReceitas += t.valor;
+    } else {
+      totalDespesas += t.valor;
+    }
+  });
+
+  const saldo = totalReceitas - totalDespesas;
+
+  totalReceitasEl.textContent = formatarMoeda(totalReceitas);
+  totalDespesasEl.textContent = formatarMoeda(totalDespesas);
+  saldoTotalEl.textContent = formatarMoeda(saldo);
+
+  // troca a cor do saldo dependendo se é positivo ou negativo
+  saldoTotalEl.classList.toggle('positivo', saldo >= 0);
+  saldoTotalEl.classList.toggle('negativo', saldo < 0);
+}
+
+// 7) FUNÇÃO CHAMADA TODA VEZ QUE PRECISAMOS "REFRESCAR" A TELA INTEIRA
+function atualizarTudo() {
+  renderizarLista();
+  atualizarResumo();
+  salvarTransacoes();
+}
+
+// 8) ADICIONAR NOVA TRANSAÇÃO (executado quando o formulário é enviado)
+form.addEventListener('submit', function (evento) {
+  // impede o comportamento padrão do form, que seria recarregar a página
+  evento.preventDefault();
+
+  // pega os valores digitados nos campos
+  const descricao = document.getElementById('descricao').value;
+  const valor = parseFloat(document.getElementById('valor').value);
+  const tipo = document.getElementById('tipo').value;
+  const categoria = document.getElementById('categoria').value;
+  const data = document.getElementById('data').value;
+
+  // monta um objeto representando essa transação
+  // Date.now() gera um número único, usamos como "id" pra poder excluir depois
+  const novaTransacao = {
+    id: Date.now().toString(),
+    descricao: descricao,
+    valor: valor,
+    tipo: tipo,
+    categoria: categoria,
+    data: data
+  };
+
+  // adiciona no array de transações
+  transacoes.push(novaTransacao);
+
+  // atualiza tela + salva no localStorage
+  atualizarTudo();
+
+  // limpa o formulário pra próxima transação
+  form.reset();
+  document.getElementById('descricao').focus();
+});
+
+// 9) EXCLUIR UMA TRANSAÇÃO PELO ID
+function excluirTransacao(id) {
+  // filter cria um novo array só com os itens cujo id é DIFERENTE do que queremos remover
+  transacoes = transacoes.filter(function (t) {
+    return t.id !== id;
+  });
+
+  atualizarTudo();
+}
+
+// 10) QUANDO A PÁGINA CARREGA PELA PRIMEIRA VEZ, DESENHA O QUE JÁ ESTAVA SALVO
+atualizarTudo();
+</script>
+
+</body>
+</html>
